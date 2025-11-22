@@ -126,10 +126,14 @@ class TransactionProcess(BaseMutation):
                 and not event.include_in_calculations
             ):
                 return event
+
+        # IMPLEMENTAÇÃO DO CICLO 2:
+        # Lista os eventos encontrados na mensagem de erro
+        found_types = [event.type for event in events]
         raise ValidationError(
             {
                 "id": ValidationError(
-                    "Missing call of `transactionInitialize` mutation.",
+                    f"Missing call of `transactionInitialize` mutation. Found events: {found_types}",
                     code=TransactionProcessErrorCode.INVALID.value,
                 )
             }
@@ -163,10 +167,13 @@ class TransactionProcess(BaseMutation):
             is_active=True,
         ).first()
         if not app:
+            # IMPLEMENTAÇÃO DO CICLO 1:
+            # Adiciona o app_identifier na mensagem de erro
             raise ValidationError(
                 {
                     "id": ValidationError(
-                        "Payment app attached to the transaction, doesn't exist.",
+                        f"Payment app with identifier '{transaction_item.app_identifier}' "
+                        "attached to the transaction, doesn't exist.",
                         code=TransactionProcessErrorCode.MISSING_PAYMENT_APP.value,
                     )
                 }
